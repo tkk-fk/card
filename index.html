@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>カード作成ツール｜名前カード・ヘルプカードメーカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=BIZ+UDPGothic:wght@400;700&family=Yusei+Magic&family=Klee+One:wght@600&family=Kosugi+Maru&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbf3e4;
+    --panel:#fffdf8;
+    --ink:#5a4a3a;
+    --ink-soft:#8a7860;
+    --line:#ead9c0;
+    --accent:#f0a868;
+    --accent-dark:#d98a45;
+    --accent-shadow:#c4763a;
+    --pink:#f4a6b8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Zen Maru Gothic","BIZ UDPGothic",sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, #fff6e6 0%, transparent 45%),
+      radial-gradient(circle at 88% 92%, #fdeede 0%, transparent 50%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100dvh;
+    -webkit-text-size-adjust:100%;
+  }
+  .app-header{
+    text-align:center;
+    padding:22px 16px 10px;
+  }
+  .app-header h1{
+    margin:0;
+    font-size:clamp(22px,5vw,30px);
+    font-weight:900;
+    letter-spacing:.02em;
+  }
+  .app-header h1 .ico{font-size:1.05em;}
+  .app-header p{
+    margin:6px 0 0;
+    font-size:14px;
+    color:var(--ink-soft);
+  }
+
+  .layout{
+    display:flex;
+    gap:20px;
+    align-items:flex-start;
+    max-width:1180px;
+    margin:0 auto;
+    padding:8px 16px 60px;
+  }
+  @media (max-width:860px){
+    .layout{flex-direction:column;}
+  }
+
+  /* ---------- controls ---------- */
+  .controls{
+    flex:0 0 360px;
+    width:360px;
+    max-width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  @media (max-width:860px){ .controls{flex-basis:auto;width:100%;} }
+
+  .card-panel{
+    background:var(--panel);
+    border:2px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 16px 18px;
+    box-shadow:0 6px 0 #efe1ca;
+  }
+  .card-panel h2{
+    margin:0 0 12px;
+    font-size:16px;
+    font-weight:900;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card-panel h2 .num{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:26px;height:26px;
+    background:var(--accent);
+    color:#fff;
+    border-radius:50%;
+    font-size:14px;
+    box-shadow:0 2px 0 var(--accent-shadow);
+  }
+
+  /* card rows */
+  .rows{display:flex;flex-direction:column;gap:12px;}
+  .row{
+    background:#fff;
+    border:2px solid var(--line);
+    border-radius:14px;
+    padding:10px 10px 12px;
+    position:relative;
+  }
+  .row .row-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .row .row-no{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .field-label{
+    display:block;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:4px 2px 3px;
+  }
+  input[type="text"]{
+    width:100%;
+    font-family:inherit;
+    font-size:16px;
+    color:var(--ink);
+    background:#fffdf9;
+    border:2px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    min-height:46px;
+  }
+  input[type="text"].furi{font-size:14px;min-height:40px;}
+  input:focus{outline:none;border-color:var(--accent);}
+  .del-btn{
+    border:none;background:#fce3df;color:#c9533f;
+    width:30px;height:30px;border-radius:50%;
+    font-size:18px;line-height:1;cursor:pointer;
+    box-shadow:0 2px 0 #f1c8c0;
+  }
+  .del-btn:active{transform:translateY(2px);box-shadow:none;}
+
+  .add-btn{
+    margin-top:12px;width:100%;
+    border:2px dashed var(--accent-dark);
+    background:#fff6ea;color:var(--accent-dark);
+    font-family:inherit;font-weight:700;font-size:15px;
+    border-radius:12px;padding:12px;min-height:50px;cursor:pointer;
+  }
+  .add-btn:active{transform:translateY(2px);}
+
+  /* size presets */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .chip{
+    font-family:inherit;font-size:13px;font-weight:700;
+    border:2px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:999px;padding:8px 13px;min-height:42px;cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{
+    background:var(--accent);color:#fff;border-color:var(--accent-dark);
+    box-shadow:0 2px 0 var(--accent-shadow);
+  }
+  .size-inputs{display:flex;align-items:flex-end;gap:10px;}
+  .size-inputs .g{flex:1;}
+  .num-in{
+    width:100%;font-family:inherit;font-size:16px;text-align:center;
+    border:2px solid var(--line);border-radius:10px;padding:9px;min-height:46px;
+    background:#fffdf9;color:var(--ink);
+  }
+  .size-inputs .x{padding-bottom:12px;color:var(--ink-soft);font-weight:700;}
+
+  /* font size slider */
+  .slider-wrap{display:flex;align-items:center;gap:12px;}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;flex:1;height:10px;
+    background:var(--line);border-radius:999px;outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:30px;height:30px;border-radius:50%;
+    background:var(--accent);border:3px solid #fff;cursor:pointer;
+    box-shadow:0 2px 4px rgba(0,0,0,.2);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:28px;height:28px;border-radius:50%;background:var(--accent);
+    border:3px solid #fff;cursor:pointer;
+  }
+  .slider-val{
+    min-width:62px;text-align:center;font-weight:900;font-size:15px;
+    background:#fff6ea;border:2px solid var(--line);border-radius:10px;padding:7px 4px;
+  }
+
+  /* color chips */
+  .color-row{margin-bottom:10px;}
+  .swatches{display:flex;flex-wrap:wrap;gap:9px;}
+  .sw{
+    width:38px;height:38px;border-radius:50%;cursor:pointer;
+    border:3px solid #fff;box-shadow:0 0 0 2px var(--line);
+  }
+  .sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent-dark);transform:scale(1.08);}
+
+  .opt-line{display:flex;align-items:center;gap:10px;margin-top:4px;}
+  .toggle{
+    position:relative;width:54px;height:30px;flex:0 0 auto;
+    background:var(--line);border-radius:999px;cursor:pointer;transition:.2s;
+  }
+  .toggle::after{
+    content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;
+    background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle[aria-pressed="true"]{background:var(--accent);}
+  .toggle[aria-pressed="true"]::after{left:27px;}
+
+  .font-select{
+    width:100%;font-family:inherit;font-size:15px;padding:10px 12px;min-height:46px;
+    border:2px solid var(--line);border-radius:10px;background:#fffdf9;color:var(--ink);
+  }
+
+  /* action buttons */
+  .actions{display:flex;flex-direction:column;gap:12px;}
+  .big-btn{
+    font-family:inherit;font-weight:900;font-size:18px;color:#fff;cursor:pointer;
+    border:none;border-radius:16px;padding:16px;min-height:60px;
+  }
+  .big-btn.make{background:var(--accent);box-shadow:0 5px 0 var(--accent-shadow);}
+  .big-btn.print{background:#7bb86f;box-shadow:0 5px 0 #5f9655;}
+  .big-btn:active{transform:translateY(4px);box-shadow:none;}
+
+  /* ---------- preview ---------- */
+  .preview{
+    flex:1;min-width:0;width:100%;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .preview-bar{
+    width:100%;display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:10px;font-size:13px;color:var(--ink-soft);
+  }
+  .preview-bar .count{font-weight:900;color:var(--ink);}
+  .stage{
+    width:100%;overflow:auto;background:#e9dcc6;border-radius:var(--radius);
+    padding:18px;border:2px solid var(--line);
+  }
+  .scaler{transform-origin:top left;}
+  .sheet{
+    width:210mm;min-height:297mm;background:#fff;margin:0 auto;
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+    padding:10mm;
+    display:flex;flex-wrap:wrap;align-content:flex-start;gap:4mm;
+    --cw:91mm; --ch:55mm; --fs:30pt; --furifs:13pt; --cardbg:#ffffff; --inkc:#333333;
+    --ff:"Zen Maru Gothic","BIZ UDPGothic",sans-serif;
+  }
+  .card{
+    width:var(--cw);height:var(--ch);
+    background:var(--cardbg);color:var(--inkc);
+    font-family:var(--ff);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;overflow:hidden;border-radius:1mm;
+    padding:3mm;break-inside:avoid;page-break-inside:avoid;
+  }
+  .sheet.bordered .card{border:0.3mm solid #c9c9c9;}
+  .card .furi{font-size:var(--furifs);line-height:1.2;margin-bottom:1mm;opacity:.85;}
+  .card .word{font-size:var(--fs);font-weight:700;line-height:1.2;word-break:break-word;}
+  .empty-hint{
+    width:100%;text-align:center;color:#b6a589;padding:40mm 0;font-size:16pt;
+  }
+
+  /* tips */
+  .tips{
+    margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.7;
+    background:#fff7e8;border:2px dashed var(--line);border-radius:14px;padding:12px 14px;
+  }
+  .tips b{color:var(--ink);}
+
+  /* ---------- print ---------- */
+  @page{ size:A4; margin:8mm; }
+  @media print{
+    body{background:#fff;}
+    .app-header,.controls,.preview-bar,.tips{display:none !important;}
+    .layout{display:block;padding:0;margin:0;max-width:none;}
+    .preview{display:block;}
+    .stage{
+      overflow:visible;background:none;border:none;padding:0;border-radius:0;
+    }
+    .scaler{transform:none !important;}
+    .sheet{
+      width:auto;min-height:0;margin:0;padding:0;box-shadow:none;gap:4mm;
+    }
+    .sheet.bordered .card{border:0.3mm solid #999;}
+    .empty-hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1><span class="ico">🪧</span> カード作成ツール</h1>
+  <p>なまえカードや「たすけてください」カードを、まとめて作って印刷できます</p>
+</header>
+
+<div class="layout">
+  <!-- ===== controls ===== -->
+  <div class="controls">
+
+    <section class="card-panel">
+      <h2><span class="num">1</span>カードにする言葉</h2>
+      <div class="rows" id="rows"></div>
+      <button class="add-btn" id="addRow">＋ カードをふやす</button>
+    </section>
+
+    <section class="card-panel">
+      <h2><span class="num">2</span>カードの大きさ</h2>
+      <div class="chips" id="presetChips">
+        <button class="chip" data-w="91" data-h="55">名刺（よこ）91×55</button>
+        <button class="chip" data-w="55" data-h="91">名刺（たて）55×91</button>
+        <button class="chip" data-w="100" data-h="62">大 100×62</button>
+        <button class="chip" data-w="60" data-h="40">小 60×40</button>
+      </div>
+      <div class="size-inputs">
+        <div class="g">
+          <span class="field-label">よこ幅(mm)</span>
+          <input class="num-in" id="cardW" type="number" inputmode="numeric" value="91" min="20" max="200">
+        </div>
+        <span class="x">×</span>
+        <div class="g">
+          <span class="field-label">たて(mm)</span>
+          <input class="num-in" id="cardH" type="number" inputmode="numeric" value="55" min="20" max="280">
+        </div>
+      </div>
+    </section>
+
+    <section class="card-panel">
+      <h2><span class="num">3</span>文字</h2>
+      <span class="field-label">大きさ</span>
+      <div class="slider-wrap">
+        <input type="range" id="fontSize" min="10" max="80" value="30">
+        <span class="slider-val" id="fontVal">30pt</span>
+      </div>
+      <span class="field-label" style="margin-top:12px;">フォント</span>
+      <select class="font-select" id="fontSel">
+        <option value='"Zen Maru Gothic","BIZ UDPGothic",sans-serif'>Zen Maru Gothic（まるっこい）</option>
+        <option value='"BIZ UDPGothic",sans-serif'>BIZ UDPGothic（UD・読みやすい）</option>
+        <option value='"Yusei Magic",sans-serif'>Yusei Magic（手書き風）</option>
+        <option value='"Klee One",cursive'>Klee One（教科書寄り）</option>
+        <option value='"Kosugi Maru",sans-serif'>Kosugi Maru（まる）</option>
+      </select>
+    </section>
+
+    <section class="card-panel">
+      <h2><span class="num">4</span>見た目</h2>
+      <div class="color-row">
+        <span class="field-label">背景の色</span>
+        <div class="swatches" id="bgSwatches"></div>
+      </div>
+      <div class="color-row">
+        <span class="field-label">文字の色</span>
+        <div class="swatches" id="inkSwatches"></div>
+      </div>
+      <div class="opt-line">
+        <div class="toggle" id="borderToggle" role="button" aria-pressed="true"></div>
+        <span>切り取り線（わく）を表示する</span>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="big-btn make" id="makeBtn">カードを作る</button>
+      <button class="big-btn print" id="printBtn">🖨 印刷 / PDF保存</button>
+    </div>
+  </div>
+
+  <!-- ===== preview ===== -->
+  <div class="preview">
+    <div class="preview-bar">
+      <span>プレビュー（A4・100%）</span>
+      <span><span class="count" id="cardCount">0</span> 枚</span>
+    </div>
+    <div class="stage" id="stage">
+      <div class="scaler" id="scaler">
+        <div class="sheet bordered" id="sheet"></div>
+      </div>
+    </div>
+    <div class="tips">
+      <b>印刷のコツ：</b>プリンタ画面で「用紙サイズ：A4」「拡大縮小：100%（実際のサイズ）」にすると、設定したmmどおりに印刷されます。PDFで保存したいときは、送信先を「PDFに保存」にしてください。切り取り線にそって切ると、きれいなカードになります。
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var rowsEl   = document.getElementById('rows');
+  var sheet    = document.getElementById('sheet');
+  var scaler   = document.getElementById('scaler');
+  var stage    = document.getElementById('stage');
+  var cardW    = document.getElementById('cardW');
+  var cardH    = document.getElementById('cardH');
+  var fontSize = document.getElementById('fontSize');
+  var fontVal  = document.getElementById('fontVal');
+  var fontSel  = document.getElementById('fontSel');
+  var cardCount= document.getElementById('cardCount');
+
+  var BG_COLORS  = ['#ffffff','#fff7e6','#fff3b0','#ffd6e0','#cdeffd','#d8f3c4','#ffd8a8','#e5dbff'];
+  var INK_COLORS = ['#333333','#e03131','#1c7ed6','#2f9e44','#ffffff'];
+
+  var state = {
+    bg:'#ffffff',
+    ink:'#333333',
+    bordered:true
+  };
+
+  /* ---------- card rows ---------- */
+  function rowTemplate(word, furi){
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div class="row-head"><span class="row-no"></span>'+
+      '<button class="del-btn" title="けす">×</button></div>'+
+      '<span class="field-label">ことば</span>'+
+      '<input type="text" class="word-in" placeholder="例：たすけてください">'+
+      '<span class="field-label">ふりがな（なくてもOK）</span>'+
+      '<input type="text" class="furi furi-in" placeholder="例：たすけてください">';
+    row.querySelector('.word-in').value = word || '';
+    row.querySelector('.furi-in').value = furi || '';
+    row.querySelector('.del-btn').addEventListener('click', function(){
+      row.remove();
+      renumber();
+      render();
+    });
+    row.querySelector('.word-in').addEventListener('input', render);
+    row.querySelector('.furi-in').addEventListener('input', render);
+    return row;
+  }
+  function addRow(word, furi){
+    rowsEl.appendChild(rowTemplate(word, furi));
+    renumber();
+  }
+  function renumber(){
+    var nos = rowsEl.querySelectorAll('.row-no');
+    for(var i=0;i<nos.length;i++){ nos[i].textContent = (i+1)+'まいめ'; }
+  }
+
+  document.getElementById('addRow').addEventListener('click', function(){
+    addRow('','');
+    render();
+  });
+
+  /* ---------- size ---------- */
+  document.getElementById('presetChips').addEventListener('click', function(e){
+    var btn = e.target.closest('.chip');
+    if(!btn) return;
+    cardW.value = btn.getAttribute('data-w');
+    cardH.value = btn.getAttribute('data-h');
+    markPreset();
+    applyVars();
+    fitScale();
+  });
+  function markPreset(){
+    var chips = document.querySelectorAll('#presetChips .chip');
+    for(var i=0;i<chips.length;i++){
+      var on = (chips[i].getAttribute('data-w')===String(+cardW.value) &&
+                chips[i].getAttribute('data-h')===String(+cardH.value));
+      chips[i].setAttribute('aria-pressed', on?'true':'false');
+    }
+  }
+  cardW.addEventListener('input', function(){ markPreset(); applyVars(); fitScale(); });
+  cardH.addEventListener('input', function(){ markPreset(); applyVars(); fitScale(); });
+
+  /* ---------- font ---------- */
+  fontSize.addEventListener('input', function(){
+    fontVal.textContent = fontSize.value + 'pt';
+    applyVars();
+  });
+  fontSel.addEventListener('change', applyVars);
+
+  /* ---------- swatches ---------- */
+  function buildSwatches(container, colors, key){
+    colors.forEach(function(c){
+      var s = document.createElement('div');
+      s.className='sw';
+      s.style.background=c;
+      if(c==='#ffffff'){ s.style.boxShadow='0 0 0 2px var(--line)'; }
+      s.setAttribute('role','button');
+      s.setAttribute('aria-pressed', state[key]===c ? 'true':'false');
+      s.addEventListener('click', function(){
+        state[key]=c;
+        var all=container.querySelectorAll('.sw');
+        for(var i=0;i<all.length;i++){ all[i].setAttribute('aria-pressed','false'); }
+        s.setAttribute('aria-pressed','true');
+        applyVars();
+      });
+      container.appendChild(s);
+    });
+  }
+  buildSwatches(document.getElementById('bgSwatches'), BG_COLORS, 'bg');
+  buildSwatches(document.getElementById('inkSwatches'), INK_COLORS, 'ink');
+
+  /* ---------- border toggle ---------- */
+  var borderToggle = document.getElementById('borderToggle');
+  borderToggle.addEventListener('click', function(){
+    state.bordered = !state.bordered;
+    borderToggle.setAttribute('aria-pressed', state.bordered?'true':'false');
+    sheet.classList.toggle('bordered', state.bordered);
+  });
+
+  /* ---------- apply css vars ---------- */
+  function applyVars(){
+    var fs = +fontSize.value;
+    sheet.style.setProperty('--cw', (+cardW.value||91)+'mm');
+    sheet.style.setProperty('--ch', (+cardH.value||55)+'mm');
+    sheet.style.setProperty('--fs', fs+'pt');
+    sheet.style.setProperty('--furifs', Math.max(8, Math.round(fs*0.42))+'pt');
+    sheet.style.setProperty('--cardbg', state.bg);
+    sheet.style.setProperty('--inkc', state.ink);
+    sheet.style.setProperty('--ff', fontSel.value);
+  }
+
+  /* ---------- render cards ---------- */
+  function render(){
+    var rows = rowsEl.querySelectorAll('.row');
+    var frag = document.createDocumentFragment();
+    var n = 0;
+    rows.forEach(function(r){
+      var w = r.querySelector('.word-in').value.trim();
+      var f = r.querySelector('.furi-in').value.trim();
+      if(w==='' && f==='') return;
+      n++;
+      var card = document.createElement('div');
+      card.className='card';
+      var html='';
+      if(f!=='') html += '<div class="furi">'+escapeHtml(f)+'</div>';
+      html += '<div class="word">'+escapeHtml(w)+'</div>';
+      card.innerHTML = html;
+      frag.appendChild(card);
+    });
+    sheet.innerHTML='';
+    if(n===0){
+      var hint=document.createElement('div');
+      hint.className='empty-hint';
+      hint.textContent='ここにカードが出ます';
+      sheet.appendChild(hint);
+    }else{
+      sheet.appendChild(frag);
+    }
+    cardCount.textContent = n;
+    applyVars();
+    fitScale();
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ---------- fit preview to stage width ---------- */
+  function fitScale(){
+    // 210mm in px (96dpi): 210 * 96 / 25.4
+    var sheetPx = 210 * 96 / 25.4;
+    var avail = stage.clientWidth - 36; // minus padding
+    var scale = Math.min(1, avail / sheetPx);
+    scaler.style.transform = 'scale('+scale+')';
+    // adjust stage height to scaled sheet so no big empty gap
+    scaler.style.height = (sheet.offsetHeight * scale) + 'px';
+  }
+  window.addEventListener('resize', fitScale);
+
+  /* ---------- buttons ---------- */
+  document.getElementById('makeBtn').addEventListener('click', function(){
+    render();
+    stage.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+  document.getElementById('printBtn').addEventListener('click', function(){
+    render();
+    setTimeout(function(){ window.print(); }, 60);
+  });
+
+  /* ---------- init ---------- */
+  addRow('たすけてください','');
+  addRow('トイレにいきたいです','');
+  addRow('きゅうけいしたいです','');
+  markPreset();
+  applyVars();
+
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ render(); });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
